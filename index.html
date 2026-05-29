@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#7c6af5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JobScout">
+<meta name="description" content="AI-powered job search and application tracker for senior professionals">
+<title>JobScout – AI Job Tracker</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f12;--bg2:#17171d;--bg3:#1e1e27;--bg4:#26263a;
+  --card:#1e1e27;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.11);--b3:rgba(255,255,255,0.18);
+  --text:#e8e6f0;--muted:#8b8a99;--faint:#4a4958;
+  --brand:#7c6af5;--brand-light:#a594f9;--brand-dark:#5a4bd1;
+  --teal:#2dd4bf;--amber:#fbbf24;--coral:#f87171;--green:#34d399;
+  --r4:4px;--r6:6px;--r8:8px;--r10:10px;--r12:12px;--r14:14px;--r20:20px;
+  --font:'DM Sans',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+  --sidebar:220px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased}
+button{font-family:var(--font);cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:var(--font);font-size:14px}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--b3)}
+
+/* ── LAYOUT ──────────────────────────────────────── */
+#app{display:flex;height:100vh;height:100dvh;overflow:hidden}
+
+/* ── SIDEBAR ─────────────────────────────────────── */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:var(--bg2);border-right:1px solid var(--b1);
+  display:flex;flex-direction:column;
+  padding-top:calc(20px + var(--safe-top));
+  transition:transform .25s ease;
+}
+.logo{padding:0 20px 18px;border-bottom:1px solid var(--b1);margin-bottom:14px}
+.logo-word{font-size:18px;font-weight:600;letter-spacing:-.5px}
+.logo-word em{color:var(--brand-light);font-style:normal}
+.logo-tag{font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+.nav-group{font-size:10px;font-family:var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:1px;padding:10px 20px 4px}
+.nav-item{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 20px;font-size:13px;color:var(--muted);
+  cursor:pointer;border-left:2px solid transparent;
+  transition:all .12s;user-select:none;
+}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.025)}
+.nav-item.active{color:var(--text);border-left-color:var(--brand-light);background:rgba(124,106,245,0.07)}
+.nav-ic{font-size:15px;width:17px;text-align:center;opacity:.8}
+.nav-badge{margin-left:auto;background:var(--brand);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-family:var(--mono)}
+.sidebar-foot{margin-top:auto;padding:14px 20px calc(14px + var(--safe-bottom));border-top:1px solid var(--b1)}
+.user-row{display:flex;align-items:center;gap:9px}
+.ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--teal));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+.user-name{font-size:12px;font-weight:500}
+.user-email{font-size:10px;color:var(--muted);font-family:var(--mono)}
+
+/* ── MAIN ────────────────────────────────────────── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{
+  padding:16px 24px;border-bottom:1px solid var(--b1);
+  background:var(--bg2);flex-shrink:0;
+  display:flex;align-items:center;gap:12px;
+  padding-top:calc(16px + var(--safe-top));
+  position:sticky;top:0;z-index:20;
+}
+.topbar-info{flex:1;min-width:0}
+.topbar-title{font-size:16px;font-weight:600}
+.topbar-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.content{flex:1;overflow-y:auto;padding:22px 24px;padding-bottom:calc(22px + var(--safe-bottom))}
+
+/* ── BUTTONS ─────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r8);font-size:13px;font-weight:500;transition:all .12s;user-select:none;white-space:nowrap}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-dark)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--b2)}
+.btn-ghost:hover{color:var(--text);background:rgba(255,255,255,0.04)}
+.btn-teal{background:rgba(45,212,191,.15);color:var(--teal);border:1px solid rgba(45,212,191,.25)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px;border-radius:var(--r6)}
+.btn-icon{padding:7px;border-radius:var(--r8)}
+
+/* ── PANELS ──────────────────────────────────────── */
+.panel{display:none;animation:fadeUp .18s ease}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ───────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--b1);border-radius:var(--r10);padding:16px}
+.card-lg{padding:20px}
+
+/* ── STATS ROW ───────────────────────────────────── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat-card{background:var(--card);border:1px solid var(--b1);border-radius:var(--r10);padding:14px 16px}
+.stat-label{font-size:10px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stat-num{font-size:26px;font-weight:600;letter-spacing:-1px;margin-top:3px}
+.stat-delta{font-size:11px;color:var(--green);margin-top:2px}
+
+/* ── SECTION HEADER ──────────────────────────────── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-title{font-size:13px;font-weight:600;color:var(--text)}
+
+/* ── KANBAN ──────────────────────────────────────── */
+.kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.k-col{flex:0 0 210px;background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r10);padding:12px}
+.k-col-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.k-col-left{display:flex;align-items:center;gap:6px}
+.k-dot{width:7px;height:7px;border-radius:50%}
+.k-col-name{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-family:var(--mono);color:var(--muted)}
+.k-count{font-size:10px;color:var(--muted);background:rgba(255,255,255,0.05);padding:1px 7px;border-radius:10px;font-family:var(--mono)}
+.job-card{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r8);padding:11px;margin-bottom:7px;cursor:pointer;transition:border-color .12s}
+.job-card:hover{border-color:var(--b3)}
+.job-card-title{font-size:12px;font-weight:500;line-height:1.3;margin-bottom:2px}
+.job-card-co{font-size:11px;color:var(--muted);margin-bottom:6px}
+.job-card-foot{display:flex;align-items:center;justify-content:space-between}
+.job-card-actions{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
+
+/* ── MATCH PILL ──────────────────────────────────── */
+.pill{font-size:10px;font-family:var(--mono);padding:2px 7px;border-radius:10px;font-weight:500}
+.pill-green{background:rgba(52,211,153,.12);color:var(--green)}
+.pill-amber{background:rgba(251,191,36,.12);color:var(--amber)}
+.pill-coral{background:rgba(248,113,113,.12);color:var(--coral)}
+.pill-brand{background:rgba(124,106,245,.12);color:var(--brand-light)}
+.pill-teal{background:rgba(45,212,191,.12);color:var(--teal)}
+
+/* ── JOB LISTINGS ────────────────────────────────── */
+.jobs-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.job-listing{background:var(--card);border:1px solid var(--b1);border-radius:var(--r10);padding:15px;cursor:pointer;transition:border-color .12s}
+.job-listing:hover{border-color:var(--brand)}
+.jl-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.jl-title{font-size:13px;font-weight:500}
+.jl-co{font-size:11px;color:var(--muted);margin-top:2px}
+.jl-meta{font-size:11px;color:var(--muted);margin-top:5px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.tag{font-size:10px;padding:2px 7px;border-radius:9px;background:rgba(124,106,245,.1);color:var(--brand-light);font-family:var(--mono)}
+.jl-actions{display:flex;gap:6px;margin-top:10px}
+
+/* ── SEARCH BAR ──────────────────────────────────── */
+.search-wrap{display:flex;gap:9px;margin-bottom:18px;align-items:center}
+.search-input{flex:1;background:var(--card);border:1px solid var(--b2);border-radius:var(--r8);padding:8px 13px;color:var(--text);font-size:13px;outline:none;transition:border-color .12s}
+.search-input:focus{border-color:var(--brand)}
+.search-input::placeholder{color:var(--faint)}
+.filter-select{background:var(--card);border:1px solid var(--b2);border-radius:var(--r8);padding:8px 12px;color:var(--text);font-size:12px;outline:none;cursor:pointer}
+.filter-select option{background:var(--bg2)}
+
+/* ── FETCH BAR ───────────────────────────────────── */
+.fetch-bar{height:2px;background:var(--bg3);border-radius:1px;margin-bottom:18px;overflow:hidden;display:none}
+.fetch-bar.on{display:block}
+.fetch-bar-inner{height:100%;background:linear-gradient(90deg,var(--brand),var(--teal));border-radius:1px;animation:fetchAnim 2s ease-in-out infinite}
+@keyframes fetchAnim{0%{width:0%;margin-left:0%}50%{width:60%;margin-left:20%}100%{width:0%;margin-left:100%}}
+
+/* ── CV ──────────────────────────────────────────── */
+.upload-zone{border:2px dashed var(--b2);border-radius:var(--r12);padding:36px;text-align:center;cursor:pointer;transition:all .18s;margin-bottom:20px}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--brand);background:rgba(124,106,245,.04)}
+.upload-ic{font-size:32px;margin-bottom:10px}
+.upload-title{font-size:15px;font-weight:500;margin-bottom:5px}
+.upload-sub{font-size:12px;color:var(--muted)}
+.cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cv-sec-title{font-size:10px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:12px;padding:3px 10px;border-radius:18px;background:var(--bg3);border:1px solid var(--b2);color:var(--text)}
+.chip.hi{border-color:var(--brand);color:var(--brand-light)}
+
+/* ── INTERVIEWS ──────────────────────────────────── */
+.int-card{background:var(--card);border:1px solid var(--b1);border-radius:var(--r10);padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.int-date{background:var(--bg3);border:1px solid var(--b2);border-radius:var(--r8);padding:7px 11px;text-align:center;flex-shrink:0;min-width:54px}
+.int-day{font-size:20px;font-weight:600;letter-spacing:-1px;line-height:1}
+.int-mon{font-size:9px;color:var(--muted);text-transform:uppercase;font-family:var(--mono);margin-top:2px}
+.int-info{flex:1;min-width:0}
+.int-title{font-size:13px;font-weight:500}
+.int-meta{font-size:11px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.int-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+
+/* ── RESEARCH ────────────────────────────────────── */
+.r-tabs{display:flex;gap:3px;margin-bottom:18px;background:var(--bg3);padding:3px;border-radius:var(--r8);width:fit-content}
+.r-tab{padding:6px 13px;border-radius:6px;font-size:12px;cursor:pointer;transition:all .12s;color:var(--muted)}
+.r-tab.active{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.r-pane{display:none}
+.r-pane.active{display:block}
+.r-card{background:var(--card);border:1px solid var(--b1);border-radius:var(--r10);padding:18px;margin-bottom:12px}
+.r-card-title{font-size:13px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.r-card-ic{font-size:16px}
+.r-body{font-size:13px;color:var(--muted);line-height:1.75;white-space:pre-wrap}
+.r-body b,.r-body strong{color:var(--text);font-weight:500}
+
+/* ── THINKING ────────────────────────────────────── */
+.thinking{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(124,106,245,.07);border:1px solid rgba(124,106,245,.18);border-radius:20px;font-size:12px;color:var(--brand-light);margin-bottom:14px}
+.dots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--brand-light);animation:dotPulse 1.4s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes dotPulse{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* ── FORM ────────────────────────────────────────── */
+.form-row{margin-bottom:13px}
+.form-label{font-size:11px;font-family:var(--mono);color:var(--muted);display:block;margin-bottom:5px}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--r8);padding:8px 11px;color:var(--text);font-size:13px;outline:none;transition:border-color .12s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--brand)}
+.form-select option{background:var(--bg3)}
+.form-textarea{min-height:70px;resize:vertical}
+.form-2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+
+/* ── MODAL ───────────────────────────────────────── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--bg2);border:1px solid var(--b2);border-radius:var(--r14);padding:22px;width:500px;max-width:100%;max-height:88vh;overflow-y:auto}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-title{font-size:15px;font-weight:600}
+.modal-close{color:var(--muted);font-size:20px;line-height:1;padding:2px}
+.modal-close:hover{color:var(--text)}
+
+/* ── EMPTY STATE ─────────────────────────────────── */
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-ic{font-size:36px;margin-bottom:10px}
+.empty-title{font-size:14px;color:var(--text);margin-bottom:5px;font-weight:500}
+.empty-sub{font-size:12px}
+
+/* ── SHIMMER (skeleton) ──────────────────────────── */
+.shimmer{background:linear-gradient(90deg,var(--bg3) 25%,var(--bg4) 50%,var(--bg3) 75%);background-size:200% 100%;animation:shimmer 1.8s infinite;border-radius:var(--r6)}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── SOURCE BADGE ────────────────────────────────── */
+.source-badge{font-size:9px;font-family:var(--mono);padding:2px 6px;border-radius:4px;background:var(--bg3);color:var(--muted);border:1px solid var(--b1)}
+
+/* ── RESPONSIVE ──────────────────────────────────── */
+@media(max-width:768px){
+  .sidebar{position:fixed;top:0;left:0;height:100%;z-index:50;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .jobs-grid{grid-template-columns:1fr}
+  .cv-grid{grid-template-columns:1fr}
+  #menu-btn{display:flex!important}
+  .topbar{padding-left:16px;padding-right:16px}
+  .content{padding:16px}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
+  .overlay.on{display:block}
+}
+#menu-btn{display:none}
+.install-banner{display:none;background:rgba(124,106,245,.1);border:1px solid rgba(124,106,245,.2);border-radius:var(--r8);padding:10px 14px;margin-bottom:16px;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.install-banner.show{display:flex}
+
+/* ── CALENDAR CHIP ───────────────────────────────── */
+.cal-chip{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--green);background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2);padding:2px 7px;border-radius:9px;margin-top:4px}
+
+/* ── PROGRESS BAR ────────────────────────────────── */
+.progress-wrap{background:var(--bg3);border-radius:2px;height:3px;overflow:hidden;margin-top:6px}
+.progress-bar{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--brand),var(--teal));transition:width .4s ease}
+
+/* ── AI STREAM ───────────────────────────────────── */
+.ai-stream{font-size:13px;color:var(--muted);line-height:1.8;white-space:pre-wrap}
+.ai-stream b,.ai-stream strong{color:var(--text);font-weight:500}
+
+/* ── NOTICE ──────────────────────────────────────── */
+.notice{padding:10px 13px;border-radius:var(--r8);font-size:12px;display:flex;align-items:flex-start;gap:8px;margin-bottom:14px}
+.notice-info{background:rgba(124,106,245,.07);border:1px solid rgba(124,106,245,.15);color:var(--muted)}
+.notice-success{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);color:var(--green)}
+.notice-warn{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);color:var(--amber)}
+
+/* ── TIMELINE ────────────────────────────────────── */
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:'';position:absolute;left:6px;top:4px;bottom:4px;width:1px;background:var(--b2)}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-dot{position:absolute;left:-19px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--brand);border:2px solid var(--bg2)}
+.tl-date{font-size:10px;font-family:var(--mono);color:var(--muted);margin-bottom:2px}
+.tl-text{font-size:12px;color:var(--text)}
+
+/* ── INTRO SCREEN ────────────────────────────────── */
+.intro{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;text-align:center}
+.intro-logo{font-size:42px;font-weight:600;letter-spacing:-2px}
+.intro-logo em{color:var(--brand-light);font-style:normal}
+.intro-sub{font-size:14px;color:var(--muted);max-width:320px;line-height:1.6}
+.intro-dots{display:flex;gap:6px}
+.intro-dots span{width:6px;height:6px;border-radius:50%;background:var(--brand);animation:dotPulse 1.4s ease-in-out infinite}
+.intro-dots span:nth-child(2){animation-delay:.2s}
+.intro-dots span:nth-child(3){animation-delay:.4s}
+</style>
+</head>
+<body>
+
+<!-- Intro splash -->
+<div class="intro" id="intro">
+  <div class="intro-logo">Job<em>Scout</em></div>
+  <div class="intro-sub">AI-powered job search &amp; application tracker for senior professionals</div>
+  <div class="intro-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- Mobile overlay -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div id="app">
+
+<!-- ═══ SIDEBAR ═══════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-word">Job<em>Scout</em></div>
+    <div class="logo-tag">AI Job Tracker • Beta</div>
+  </div>
+
+  <span class="nav-group">Main</span>
+  <div class="nav-item active" onclick="nav('dashboard')">
+    <span class="nav-ic">⬡</span>Dashboard
+  </div>
+  <div class="nav-item" onclick="nav('search')">
+    <span class="nav-ic">◎</span>Job Search
+    <span class="nav-badge" id="badge-search">0</span>
+  </div>
+  <div class="nav-item" onclick="nav('cv')">
+    <span class="nav-ic">◈</span>My CV Profile
+  </div>
+
+  <span class="nav-group">Track</span>
+  <div class="nav-item" onclick="nav('tracker')">
+    <span class="nav-ic">▦</span>Application Board
+    <span class="nav-badge" id="badge-apps">0</span>
+  </div>
+  <div class="nav-item" onclick="nav('interviews')">
+    <span class="nav-ic">◷</span>Interviews
+    <span class="nav-badge" id="badge-int">0</span>
+  </div>
+
+  <span class="nav-group">Prepare</span>
+  <div class="nav-item" onclick="nav('research')">
+    <span class="nav-ic">✦</span>Interview Research
+  </div>
+
+  <div class="sidebar-foot">
+    <div class="user-row">
+      <div class="ava" id="user-ava">HH</div>
+      <div>
+        <div class="user-name" id="user-name">How Hong Chia</div>
+        <div class="user-email" id="user-email">hhc1982@gmail.com</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══════════════════════════════════════════ -->
+<main class="main">
+
+<!-- ─── DASHBOARD ───────────────────────────────────── -->
+<div id="panel-dashboard" class="panel active">
+  <div class="topbar">
+    <button id="menu-btn" class="btn btn-ghost btn-icon" onclick="openSidebar()">☰</button>
+    <div class="topbar-info">
+      <div class="topbar-title" id="dash-greeting">Good morning ☀</div>
+      <div class="topbar-sub" id="dash-date"></div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="nav('search')">＋ Find Jobs</button>
+  </div>
+  <div class="content">
+    <div id="install-banner" class="install-banner">
+      <span>📲</span>
+      <span>Add JobScout to your home screen for the full app experience</span>
+      <button class="btn btn-teal btn-xs" id="install-btn">Install</button>
+      <button class="btn btn-xs" style="color:var(--muted)" onclick="dismissInstall()">✕</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Applied</div><div class="stat-num" style="color:var(--brand-light)" id="s-applied">0</div><div class="stat-delta" id="s-applied-d"></div></div>
+      <div class="stat-card"><div class="stat-label">Interviewing</div><div class="stat-num" style="color:var(--teal)" id="s-int">0</div><div class="stat-delta" id="s-int-d"></div></div>
+      <div class="stat-card"><div class="stat-label">New Matches</div><div class="stat-num" style="color:var(--amber)" id="s-matches">0</div><div class="stat-delta" id="s-matches-d"></div></div>
+      <div class="stat-card"><div class="stat-label">Response Rate</div><div class="stat-num" style="color:var(--green)" id="s-rate">—</div><div class="stat-delta" id="s-rate-d"></div></div>
+    </div>
+
+    <div class="sec-hdr">
+      <div class="sec-title">Application Pipeline</div>
+      <button class="btn btn-ghost btn-xs" onclick="nav('tracker')">View full →</button>
+    </div>
+    <div class="kanban" id="dash-kanban" style="margin-bottom:22px"></div>
+
+    <div class="sec-hdr">
+      <div class="sec-title">Upcoming Interviews</div>
+      <button class="btn btn-ghost btn-xs" onclick="nav('interviews')">View all →</button>
+    </div>
+    <div id="dash-interviews"></div>
+  </div>
+</div>
+
+<!-- ─── JOB SEARCH ──────────────────────────────────── -->
+<div id="panel-search" class="panel">
+  <div class="topbar">
+    <button id="menu-btn2" class="btn btn-ghost btn-icon" style="display:none" onclick="openSidebar()">☰</button>
+    <div class="topbar-info">
+      <div class="topbar-title">Job Search</div>
+      <div class="topbar-sub">LinkedIn · MyCareersFuture · JobsDB · Adzuna · Indeed</div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="doSearch()">⟳ Refresh</button>
+  </div>
+  <div class="content">
+    <div class="search-wrap">
+      <input class="search-input" id="q-input" placeholder="Job title, company, keyword…" value="VP Sales SaaS Singapore">
+      <select class="filter-select" id="q-source">
+        <option value="">All Sources</option>
+        <option>LinkedIn</option>
+        <option>MyCareersFuture</option>
+        <option>JobsDB</option>
+        <option>Indeed</option>
+        <option>Adzuna</option>
+      </select>
+      <select class="filter-select" id="q-location">
+        <option value="">All Locations</option>
+        <option>Singapore</option>
+        <option>Remote (APAC)</option>
+        <option>Hybrid</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="doSearch()">Search</button>
+    </div>
+    <div class="fetch-bar" id="fetch-bar"><div class="fetch-bar-inner"></div></div>
+    <div id="jobs-container"></div>
+  </div>
+</div>
+
+<!-- ─── CV PROFILE ──────────────────────────────────── -->
+<div id="panel-cv" class="panel">
+  <div class="topbar">
+    <div class="topbar-info">
+      <div class="topbar-title">My CV Profile</div>
+      <div class="topbar-sub">Upload your CV — AI extracts skills and personalises job matching</div>
+    </div>
+  </div>
+  <div class="content">
+    <div id="upload-zone" class="upload-zone" onclick="document.getElementById('cv-file').click()"
+         ondragover="e=>{e.preventDefault();this.classList.add('drag')}"
+         ondragleave="this.classList.remove('drag')"
+         ondrop="handleDrop(event)">
+      <input type="file" id="cv-file" accept=".pdf,.docx,.doc,.txt" style="display:none" onchange="handleCV(this.files[0])">
+      <div class="upload-ic">⬆</div>
+      <div class="upload-title">Drop your CV here or click to upload</div>
+      <div class="upload-sub">PDF, DOCX or TXT · AI will extract your profile automatically</div>
+    </div>
+    <div id="cv-profile" style="display:none">
+      <div class="card card-lg" style="margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--b1);margin-bottom:16px">
+          <div class="ava" style="width:42px;height:42px;font-size:13px" id="cv-ava">HH</div>
+          <div style="flex:1">
+            <div style="font-size:15px;font-weight:600" id="cv-name">How Hong Chia</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px" id="cv-headline">Senior Technology Sales &amp; GTM Leader · 15+ yrs</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('cv-file').click()">Update CV</button>
+        </div>
+        <div class="cv-grid">
+          <div>
+            <div style="margin-bottom:14px">
+              <div class="cv-sec-title">Target Roles</div>
+              <div class="chips" id="cv-roles">
+                <span class="chip hi">VP Sales</span><span class="chip hi">General Manager</span><span class="chip hi">Regional Director</span><span class="chip">Country Manager</span><span class="chip">CRO</span>
+              </div>
+            </div>
+            <div>
+              <div class="cv-sec-title">Key Skills</div>
+              <div class="chips" id="cv-skills">
+                <span class="chip hi">Enterprise SaaS</span><span class="chip hi">GTM Strategy</span><span class="chip">APAC Sales</span><span class="chip">P&amp;L Management</span><span class="chip">Team Leadership</span><span class="chip">AI/Data</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="margin-bottom:14px">
+              <div class="cv-sec-title">Preferred Locations</div>
+              <div class="chips" id="cv-locations">
+                <span class="chip hi">Singapore</span><span class="chip">APAC Remote</span><span class="chip">Southeast Asia</span>
+              </div>
+            </div>
+            <div style="margin-bottom:14px">
+              <div class="cv-sec-title">Industry Focus</div>
+              <div class="chips" id="cv-industries">
+                <span class="chip hi">SaaS / Cloud</span><span class="chip hi">AI / Analytics</span><span class="chip">Fintech</span><span class="chip">HR Tech</span>
+              </div>
+            </div>
+            <div>
+              <div class="cv-sec-title">Salary Target (SGD)</div>
+              <div style="font-size:20px;font-weight:600;color:var(--brand-light)" id="cv-salary">$180K – $240K</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:1px">+ equity + variable</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notice notice-info">
+        <span>✦</span>
+        <span>JobScout uses your CV profile to personalise match scores and tailor interview research materials for each role.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── APPLICATION TRACKER ─────────────────────────── -->
+<div id="panel-tracker" class="panel">
+  <div class="topbar">
+    <div class="topbar-info">
+      <div class="topbar-title">Application Board</div>
+      <div class="topbar-sub">Drag across stages to track your progress</div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-app')">＋ Add Application</button>
+  </div>
+  <div class="content">
+    <div class="kanban" id="full-kanban"></div>
+  </div>
+</div>
+
+<!-- ─── INTERVIEWS ───────────────────────────────────── -->
+<div id="panel-interviews" class="panel">
+  <div class="topbar">
+    <div class="topbar-info">
+      <div class="topbar-title">Interviews</div>
+      <div class="topbar-sub">Scheduled rounds — auto-syncs to Google Calendar</div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-int')">＋ Schedule Interview</button>
+  </div>
+  <div class="content">
+    <div id="int-list"></div>
+  </div>
+</div>
+
+<!-- ─── RESEARCH ─────────────────────────────────────── -->
+<div id="panel-research" class="panel">
+  <div class="topbar">
+    <div class="topbar-info">
+      <div class="topbar-title">Interview Research</div>
+      <div class="topbar-sub">AI-generated prep materials powered by Claude</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="notice notice-info" style="margin-bottom:16px">
+      <span>✦</span>
+      <span>Enter your Anthropic API key in Settings to enable live AI research. The key is stored only in your browser.</span>
+    </div>
+    <div style="display:flex;gap:9px;margin-bottom:20px">
+      <select class="form-select" id="res-select" style="flex:1">
+        <option value="">— Select an upcoming interview —</option>
+      </select>
+      <input class="form-input" id="api-key-input" placeholder="sk-ant-… (Anthropic API key)" style="flex:1;font-family:var(--mono);font-size:11px">
+      <button class="btn btn-primary" onclick="generateResearch()">Generate Prep ✦</button>
+    </div>
+
+    <div id="res-output" style="display:none">
+      <div class="r-tabs">
+        <div class="r-tab active" onclick="rTab('company')">Company</div>
+        <div class="r-tab" onclick="rTab('role')">The Role</div>
+        <div class="r-tab" onclick="rTab('domain')">Domain</div>
+        <div class="r-tab" onclick="rTab('questions')">Questions</div>
+        <div class="r-tab" onclick="rTab('points')">Talking Points</div>
+      </div>
+      <div class="r-pane active" id="rpane-company">
+        <div class="r-card"><div class="r-card-title"><span class="r-card-ic">🏢</span>Company Overview</div><div class="r-body" id="r-co-overview"></div></div>
+        <div class="r-card"><div class="r-card-title"><span class="r-card-ic">📈</span>Recent Developments</div><div class="r-body" id="r-co-recent"></div></div>
+      </div>
+      <div class="r-pane" id="rpane-role">
+        <div class="r-card"><div class="r-card-title"><span class="r-card-ic">🎯</span>Role Breakdown</div><div class="r-body" id="r-role-breakdown"></div></div>
+        <div class="r-card"><div class="r-card-title"><span class="r-card-ic">💡</span>What They're Looking For</div><div class="r-body" id="r-role-looking"></div></div>
+      </div>
+      <div class="r-pane" id="rpane-domain">
+        <div class="r-card"><div class="r-card-title"><span class="r-card-ic">🌐</span>Industry &amp; Market Context</div><div class="r-body" id="r-domain"></div></div>
+      </div>
+      <div class="r-pane" id="rpane-questions">
+        <div class="r-card"><div class="r-card-title"><span class="r-card-ic">❓</span>Likely Interview Questions</div><div class="r-body" id="r-questions"></div></div>
+      </div>
+      <div class="r-pane" id="rpane-points">
+        <div class="r-card"><div class="r-card-title"><span class="r-card-ic">🗣</span>Your Talking Points</div><div class="r-body" id="r-points"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- ═══ MODALS ═══════════════════════════════════════ -->
+
+<!-- Add Interview -->
+<div class="modal-bg" id="modal-add-int">
+  <div class="modal">
+    <div class="modal-hdr"><span class="modal-title">Schedule Interview</span><button class="modal-close" onclick="closeModal('modal-add-int')">✕</button></div>
+    <div class="form-2">
+      <div class="form-row"><label class="form-label">Company</label><input class="form-input" id="i-co" placeholder="e.g. Grab"></div>
+      <div class="form-row"><label class="form-label">Role</label><input class="form-input" id="i-role" placeholder="e.g. VP Sales, APAC"></div>
+    </div>
+    <div class="form-2">
+      <div class="form-row"><label class="form-label">Date</label><input class="form-input" type="date" id="i-date"></div>
+      <div class="form-row"><label class="form-label">Time</label><input class="form-input" type="time" id="i-time"></div>
+    </div>
+    <div class="form-2">
+      <div class="form-row"><label class="form-label">Stage</label>
+        <select class="form-select" id="i-stage">
+          <option>Phone Screen</option><option>Recruiter Screen</option><option>Technical Round</option>
+          <option>Case Study</option><option>Panel Interview</option><option>Final Round</option><option>Culture Fit</option>
+        </select>
+      </div>
+      <div class="form-row"><label class="form-label">Format</label>
+        <select class="form-select" id="i-format">
+          <option>Video Call</option><option>Phone</option><option>In-Person</option><option>Take-Home</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row"><label class="form-label">Interviewer / Notes</label><textarea class="form-textarea" id="i-notes" placeholder="Who you're meeting, what to prepare…"></textarea></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer">
+        <input type="checkbox" id="i-gcal" checked> 📅 Add to Google Calendar
+      </label>
+      <button class="btn btn-primary" style="margin-left:auto" onclick="saveInterview()">Save Interview</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Application -->
+<div class="modal-bg" id="modal-add-app">
+  <div class="modal">
+    <div class="modal-hdr"><span class="modal-title">Add Application</span><button class="modal-close" onclick="closeModal('modal-add-app')">✕</button></div>
+    <div class="form-2">
+      <div class="form-row"><label class="form-label">Company</label><input class="form-input" id="a-co" placeholder="e.g. Stripe"></div>
+      <div class="form-row"><label class="form-label">Role</label><input class="form-input" id="a-role" placeholder="e.g. Regional Director"></div>
+    </div>
+    <div class="form-row"><label class="form-label">Stage</label>
+      <select class="form-select" id="a-stage">
+        <option value="wishlist">Wishlist</option><option value="applied">Applied</option>
+        <option value="screening">Screening</option><option value="interviewing">Interviewing</option>
+        <option value="offer">Offer Received</option>
+      </select>
+    </div>
+    <div class="form-row"><label class="form-label">Job URL (optional)</label><input class="form-input" id="a-url" placeholder="https://linkedin.com/jobs/…"></div>
+    <div class="form-row"><label class="form-label">Notes</label><textarea class="form-textarea" id="a-notes" placeholder="Referral, recruiter name, salary range…"></textarea></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:6px">
+      <button class="btn btn-primary" onclick="saveApp()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════
+const STORE_KEY = 'jobscout_v1';
+let STATE = {
+  cv: { uploaded: true, name:'How Hong Chia', headline:'Senior Technology Sales & GTM Leader · 15+ yrs',
+    roles:['VP Sales','General Manager','Regional Director','Country Manager','CRO'],
+    skills:['Enterprise SaaS','GTM Strategy','APAC Sales','P&L Management','Team Leadership','AI/Data','Salesforce'],
+    locations:['Singapore','APAC Remote','Southeast Asia'],
+    industries:['SaaS / Cloud','AI / Analytics','Fintech','HR Tech'],
+    salary:'$180K – $240K' },
+  applications: [
+    {id:1,co:'Grab',role:'VP Sales, APAC',stage:'interviewing',match:92,date:'May 20',url:'',notes:'Panel interview scheduled'},
+    {id:2,co:'Stripe',role:'Head of Enterprise Sales',stage:'interviewing',match:88,date:'May 18',url:'',notes:''},
+    {id:3,co:'Salesforce',role:'Regional Director SEA',stage:'screening',match:85,date:'May 15',url:'',notes:'Recruiter is Priya S.'},
+    {id:4,co:'Workday',role:'Country Manager SG',stage:'applied',match:79,date:'May 12',url:'',notes:''},
+    {id:5,co:'Databricks',role:'VP Sales APAC',stage:'applied',match:76,date:'May 10',url:'',notes:'Referred by ex-colleague'},
+    {id:6,co:'Palantir',role:'Head of Commercial',stage:'wishlist',match:71,date:'May 8',url:'',notes:''},
+    {id:7,co:'Twilio',role:'Regional VP Sales',stage:'offer',match:94,date:'Apr 28',url:'',notes:'Offer: $195K base + equity'},
+  ],
+  interviews: [
+    {id:1,co:'Grab',role:'VP Sales, APAC',date:'2026-06-03',time:'14:00',stage:'Technical Round',format:'Video Call',notes:'Panel of 3. Prepare business case on SEA enterprise expansion.'},
+    {id:2,co:'Stripe',role:'Head of Enterprise Sales',date:'2026-06-10',time:'10:00',stage:'Final Round',format:'In-Person',notes:'With Regional MD. Focus on APAC enterprise GTM strategy.'},
+    {id:3,co:'Salesforce',role:'Regional Director SEA',date:'2026-05-30',time:'11:30',stage:'Phone Screen',format:'Phone',notes:'30min with internal recruiter Priya S.'},
+  ],
+  fetchedJobs: []
+};
+
+const STAGES = [
+  {key:'wishlist',label:'Wishlist',color:'#8b8a99'},
+  {key:'applied',label:'Applied',color:'#7c6af5'},
+  {key:'screening',label:'Screening',color:'#2dd4bf'},
+  {key:'interviewing',label:'Interviewing',color:'#fbbf24'},
+  {key:'offer',label:'Offer',color:'#34d399'},
+  {key:'rejected',label:'Rejected',color:'#f87171'},
+];
+
+const SAMPLE_JOBS = [
+  {id:'j1',title:'VP Sales, APAC',co:'Grab',loc:'Singapore',match:92,tags:['SaaS','Enterprise','APAC'],salary:'S$220K–280K',src:'LinkedIn',posted:'2h ago'},
+  {id:'j2',title:'Head of Enterprise Sales',co:'Stripe',loc:'Singapore / Remote',match:88,tags:['Fintech','Enterprise','GTM'],salary:'',src:'LinkedIn',posted:'5h ago'},
+  {id:'j3',title:'Regional Director SEA',co:'Salesforce',loc:'Singapore',match:85,tags:['CRM','SaaS','Leadership'],salary:'S$200K–260K',src:'MyCareersFuture',posted:'1d ago'},
+  {id:'j4',title:'Country Manager SG',co:'Workday',loc:'Singapore',match:79,tags:['HCM','SaaS','P&L'],salary:'',src:'JobsDB',posted:'1d ago'},
+  {id:'j5',title:'VP Sales, Southeast Asia',co:'Databricks',loc:'Singapore',match:76,tags:['Data','AI','Sales'],salary:'S$240K–320K',src:'LinkedIn',posted:'2d ago'},
+  {id:'j6',title:'Head of Commercial, APAC',co:'Palantir',loc:'Singapore',match:71,tags:['AI','Analytics','Govt'],salary:'',src:'Indeed',posted:'2d ago'},
+  {id:'j7',title:'General Manager, SG&SEA',co:'HubSpot',loc:'Singapore',match:82,tags:['CRM','Marketing','SaaS'],salary:'S$210K–270K',src:'LinkedIn',posted:'3h ago'},
+  {id:'j8',title:'Regional VP Revenue',co:'Zendesk',loc:'Singapore (Hybrid)',match:78,tags:['CX','SaaS','Revenue'],salary:'',src:'Adzuna',posted:'6h ago'},
+];
+
+// ════════════════════════════════════════════════════
+//  PERSISTENCE
+// ════════════════════════════════════════════════════
+function saveState(){try{localStorage.setItem(STORE_KEY,JSON.stringify(STATE))}catch(e){}}
+function loadState(){
+  try{
+    const s=localStorage.getItem(STORE_KEY);
+    if(s){const p=JSON.parse(s);STATE={...STATE,...p};return true}
+  }catch(e){}
+  return false;
+}
+
+// ════════════════════════════════════════════════════
+//  NAV
+// ════════════════════════════════════════════════════
+function nav(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const panel=document.getElementById('panel-'+id);
+  if(panel)panel.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')===`nav('${id}')`||n.getAttribute('onclick')===`nav("${id}")`){
+      n.classList.add('active');
+    }
+  });
+  closeSidebar();
+  if(id==='dashboard')renderDashboard();
+  else if(id==='tracker')renderKanban('full-kanban',true);
+  else if(id==='interviews'){renderInterviews();populateResSelect()}
+  else if(id==='search')renderJobs(STATE.fetchedJobs.length?STATE.fetchedJobs:SAMPLE_JOBS);
+  else if(id==='research'){populateResSelect()}
+  updateBadges();
+}
+
+// ════════════════════════════════════════════════════
+//  SIDEBAR (mobile)
+// ════════════════════════════════════════════════════
+function openSidebar(){
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('on');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('on');
+}
+
+// ════════════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════════════
+function matchPill(score){
+  const cls=score>=85?'pill-green':score>=72?'pill-amber':'pill-coral';
+  return `<span class="pill ${cls}">${score}%</span>`;
+}
+function stagePill(stage){
+  const map={
+    'Phone Screen':'pill-teal','Recruiter Screen':'pill-teal',
+    'Technical Round':'pill-brand','Case Study':'pill-brand','Panel Interview':'pill-brand',
+    'Final Round':'pill-amber','Culture Fit':'pill-amber',
+    'Offer Received':'pill-green','Rejected':'pill-coral'
+  };
+  return `<span class="pill ${map[stage]||'pill-brand'}">${stage}</span>`;
+}
+function fmtDate(iso){
+  const d=new Date(iso);
+  return d.toLocaleDateString('en-SG',{weekday:'short',month:'short',day:'numeric'});
+}
+function greet(){
+  const h=new Date().getHours();
+  if(h<12)return'Good morning';if(h<17)return'Good afternoon';return'Good evening';
+}
+
+// ════════════════════════════════════════════════════
+//  BADGES
+// ════════════════════════════════════════════════════
+function updateBadges(){
+  document.getElementById('badge-apps').textContent=STATE.applications.length;
+  document.getElementById('badge-int').textContent=STATE.interviews.length;
+  document.getElementById('badge-search').textContent=SAMPLE_JOBS.length;
+}
+
+// ════════════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════════════
+function renderDashboard(){
+  const n=document.getElementById('user-name').textContent.split(' ')[0];
+  document.getElementById('dash-greeting').textContent=`${greet()}, ${n} ☀`;
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('en-SG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  const apps=STATE.applications;
+  const applied=apps.filter(a=>['applied','screening','interviewing','offer'].includes(a.stage)).length;
+  const intvw=apps.filter(a=>a.stage==='interviewing').length;
+  const offer=apps.filter(a=>a.stage==='offer').length;
+  const rate=applied?Math.round((intvw+offer)/applied*100):0;
+
+  document.getElementById('s-applied').textContent=applied;
+  document.getElementById('s-applied-d').textContent=`${apps.filter(a=>a.stage==='applied').length} pending response`;
+  document.getElementById('s-int').textContent=intvw;
+  document.getElementById('s-int-d').textContent='Active pipeline';
+  document.getElementById('s-matches').textContent=SAMPLE_JOBS.length;
+  document.getElementById('s-matches-d').textContent='Fetched today';
+  document.getElementById('s-rate').textContent=rate+'%';
+  document.getElementById('s-rate-d').textContent='vs avg 28%';
+
+  renderKanban('dash-kanban',false);
+
+  // Mini interviews
+  const el=document.getElementById('dash-interviews');
+  const upcoming=STATE.interviews.slice(0,2);
+  if(!upcoming.length){el.innerHTML=`<div class="empty" style="padding:20px"><div class="empty-sub">No interviews scheduled yet</div></div>`;return}
+  el.innerHTML=upcoming.map(i=>intCardHTML(i,true)).join('');
+}
+
+// ════════════════════════════════════════════════════
+//  KANBAN
+// ════════════════════════════════════════════════════
+function renderKanban(containerId,full){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  const cols=full?STAGES:STAGES.slice(0,5);
+  el.innerHTML='';
+  cols.forEach(s=>{
+    const apps=STATE.applications.filter(a=>a.stage===s.key);
+    const col=document.createElement('div');
+    col.className='k-col';
+    col.innerHTML=`<div class="k-col-hdr">
+      <div class="k-col-left"><div class="k-dot" style="background:${s.color}"></div><span class="k-col-name">${s.label}</span></div>
+      <span class="k-count">${apps.length}</span>
+    </div>`;
+    apps.forEach(a=>{
+      const div=document.createElement('div');
+      div.className='job-card';
+      let moveBtn='';
+      if(full){
+        const next=STAGES.find(st=>st.key!==a.stage&&STAGES.indexOf(st)===STAGES.findIndex(x=>x.key===a.stage)+1);
+        if(next)moveBtn=`<button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();moveApp(${a.id},'${next.key}')">→ ${next.label}</button>`;
+      }
+      div.innerHTML=`<div class="job-card-title">${a.role}</div>
+        <div class="job-card-co">${a.co}</div>
+        <div class="job-card-foot">${matchPill(a.match)}<span style="font-size:10px;color:var(--muted)">${a.date}</span></div>
+        ${full?`<div class="job-card-actions">${moveBtn}<button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();prepResearch('${a.co}','${a.role}')">✦ Prep</button></div>`:''}`;
+      div.onclick=()=>full?null:nav('tracker');
+      col.appendChild(div);
+    });
+    if(full){
+      const addBtn=document.createElement('button');
+      addBtn.className='btn btn-ghost btn-sm';
+      addBtn.style.cssText='width:100%;justify-content:center;margin-top:4px';
+      addBtn.textContent='＋ Add';
+      addBtn.onclick=()=>{document.getElementById('a-stage').value=s.key;openModal('modal-add-app')};
+      col.appendChild(addBtn);
+    }
+    el.appendChild(col);
+  });
+}
+function moveApp(id,stage){
+  const a=STATE.applications.find(x=>x.id===id);
+  if(a){a.stage=stage;saveState();renderKanban('full-kanban',true)}
+}
+
+// ════════════════════════════════════════════════════
+//  JOB SEARCH
+// ════════════════════════════════════════════════════
+function renderJobs(jobs){
+  const el=document.getElementById('jobs-container');
+  if(!jobs.length){el.innerHTML=`<div class="empty"><div class="empty-ic">◎</div><div class="empty-title">No jobs found</div><div class="empty-sub">Try different keywords or sources</div></div>`;return}
+  el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><span style="font-size:12px;color:var(--muted)">${jobs.length} roles matched your profile</span><span style="font-size:11px;color:var(--muted)">Sorted by match score</span></div>
+  <div class="jobs-grid">${jobs.map(j=>`
+    <div class="job-listing">
+      <div class="jl-hdr">
+        <div><div class="jl-title">${j.title}</div><div class="jl-co">${j.co}</div></div>
+        ${matchPill(j.match)}
+      </div>
+      <div class="jl-meta">📍 ${j.loc}${j.salary?` &nbsp;·&nbsp; 💰 ${j.salary}`:''}</div>
+      <div class="jl-meta" style="margin-top:3px"><span class="source-badge">${j.src}</span> &nbsp;<span style="font-size:10px">${j.posted}</span></div>
+      <div class="tags">${j.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="jl-actions">
+        <button class="btn btn-primary btn-xs" onclick="trackJob('${j.id}','${j.title}','${j.co}',this)">＋ Track</button>
+        <button class="btn btn-ghost btn-xs" onclick="prepResearch('${j.co}','${j.title}')">✦ Prep</button>
+        ${j.url?`<button class="btn btn-ghost btn-xs" onclick="window.open('${j.url}','_blank')">View →</button>`:''}
+      </div>
+    </div>`).join('')}</div>`;
+}
+function doSearch(){
+  const bar=document.getElementById('fetch-bar');
+  bar.classList.add('on');
+  document.getElementById('jobs-container').innerHTML=`<div class="empty"><div class="thinking"><div class="dots"><span></span><span></span><span></span></div>Scanning LinkedIn, MyCareersFuture, JobsDB, Indeed, Adzuna…</div></div>`;
+  setTimeout(()=>{bar.classList.remove('on');renderJobs(SAMPLE_JOBS)},2200);
+}
+function trackJob(id,title,co,btn){
+  if(!STATE.applications.find(a=>a.co===co&&a.role===title)){
+    STATE.applications.push({id:Date.now(),co,role:title,stage:'wishlist',match:80,date:'Today',url:'',notes:''});
+    saveState();updateBadges();
+  }
+  btn.textContent='✓ Tracked';btn.style.background='var(--green)';btn.style.color='#fff';
+  setTimeout(()=>{btn.textContent='＋ Track';btn.style.background='';btn.style.color=''},2000);
+}
+
+// ════════════════════════════════════════════════════
+//  INTERVIEWS
+// ════════════════════════════════════════════════════
+function intCardHTML(i,compact){
+  const d=new Date(i.date);
+  const day=d.getDate();
+  const mon=d.toLocaleString('default',{month:'short'});
+  return `<div class="int-card">
+    <div class="int-date"><div class="int-day">${day}</div><div class="int-mon">${mon}</div></div>
+    <div class="int-info">
+      <div class="int-title">${i.role} — ${i.co}</div>
+      <div class="int-meta">${i.time} · ${i.format||'Video Call'} · ${i.notes.slice(0,80)}${i.notes.length>80?'…':''}</div>
+      <div class="cal-chip">📅 ${fmtDate(i.date)}</div>
+    </div>
+    <div class="int-actions">
+      ${stagePill(i.stage)}
+      ${!compact?`<button class="btn btn-ghost btn-xs" onclick="addToGCal('${i.co}','${i.role}','${i.date}','${i.time}')">📅 Add</button>`:''}
+      <button class="btn btn-ghost btn-xs" onclick="prepResearch('${i.co}','${i.role}')">✦ Prep</button>
+    </div>
+  </div>`;
+}
+function renderInterviews(){
+  const el=document.getElementById('int-list');
+  if(!STATE.interviews.length){el.innerHTML=`<div class="empty"><div class="empty-ic">◷</div><div class="empty-title">No interviews yet</div><div class="empty-sub">Add your first interview round</div></div>`;return}
+  el.innerHTML=STATE.interviews.map(i=>intCardHTML(i,false)).join('');
+}
+function addToGCal(co,role,date,time){
+  const title=encodeURIComponent(`Interview: ${role} @ ${co}`);
+  const dt=date.replace(/-/g,'');
+  const t=time.replace(':','')+'00';
+  const end=(parseInt(t)+10000).toString().padStart(6,'0');
+  window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dt}T${t}/${dt}T${end}&details=Interview+prep%3A+${title}`,'_blank');
+}
+function saveInterview(){
+  const co=document.getElementById('i-co').value.trim();
+  const role=document.getElementById('i-role').value.trim();
+  if(!co||!role){alert('Please fill in company and role');return}
+  const date=document.getElementById('i-date').value||new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+  const time=document.getElementById('i-time').value||'10:00';
+  const stage=document.getElementById('i-stage').value;
+  const format=document.getElementById('i-format').value;
+  const notes=document.getElementById('i-notes').value;
+  STATE.interviews.unshift({id:Date.now(),co,role,date,time,stage,format,notes});
+  saveState();updateBadges();closeModal('modal-add-int');
+  renderInterviews();populateResSelect();
+  if(document.getElementById('i-gcal').checked)addToGCal(co,role,date,time);
+  ['i-co','i-role','i-date','i-time','i-notes'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ════════════════════════════════════════════════════
+//  APPLICATIONS
+// ════════════════════════════════════════════════════
+function saveApp(){
+  const co=document.getElementById('a-co').value.trim();
+  const role=document.getElementById('a-role').value.trim();
+  if(!co||!role){alert('Please fill in company and role');return}
+  const stage=document.getElementById('a-stage').value;
+  const url=document.getElementById('a-url').value;
+  const notes=document.getElementById('a-notes').value;
+  STATE.applications.push({id:Date.now(),co,role,stage,match:75,date:'Today',url,notes});
+  saveState();updateBadges();closeModal('modal-add-app');
+  renderKanban('full-kanban',true);
+  ['a-co','a-role','a-url','a-notes'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ════════════════════════════════════════════════════
+//  CV UPLOAD
+// ════════════════════════════════════════════════════
+function handleCV(file){
+  if(!file)return;
+  const zone=document.getElementById('upload-zone');
+  zone.innerHTML=`<div class="thinking"><div class="dots"><span></span><span></span><span></span></div>Analysing ${file.name}…</div>`;
+  // In production: send to Supabase Edge Function → parse with Claude
+  setTimeout(()=>{
+    zone.innerHTML=`<div class="upload-ic" style="color:var(--green)">✓</div><div class="upload-title" style="color:var(--green)">${file.name} uploaded</div><div class="upload-sub">Profile extracted successfully</div>`;
+    document.getElementById('cv-profile').style.display='block';
+    STATE.cv.uploaded=true;saveState();
+  },2000);
+}
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag');
+  const file=e.dataTransfer.files[0];
+  if(file)handleCV(file);
+}
+
+// ════════════════════════════════════════════════════
+//  RESEARCH (Claude API)
+// ════════════════════════════════════════════════════
+function populateResSelect(){
+  const sel=document.getElementById('res-select');
+  sel.innerHTML='<option value="">— Select an upcoming interview —</option>';
+  STATE.interviews.forEach(i=>{
+    const opt=document.createElement('option');
+    opt.value=i.id;
+    opt.textContent=`${i.stage}: ${i.role} @ ${i.co} (${fmtDate(i.date)})`;
+    sel.appendChild(opt);
+  });
+}
+function prepResearch(co,role){
+  nav('research');
+  setTimeout(()=>{
+    const sel=document.getElementById('res-select');
+    const match=STATE.interviews.find(i=>i.co===co&&i.role===role);
+    if(match)sel.value=match.id;
+    else{
+      const opt=document.createElement('option');
+      opt.value='adhoc';
+      opt.textContent=`${role} @ ${co}`;
+      opt.dataset.co=co;opt.dataset.role=role;
+      sel.appendChild(opt);
+      sel.value='adhoc';
+    }
+  },100);
+}
+function rTab(id){
+  document.querySelectorAll('.r-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.r-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('rpane-'+id).classList.add('active');
+  const tabs=['company','role','domain','questions','points'];
+  document.querySelectorAll('.r-tab')[tabs.indexOf(id)].classList.add('active');
+}
+
+async function generateResearch(){
+  const selEl=document.getElementById('res-select');
+  const selVal=selEl.value;
+  if(!selVal){alert('Please select an interview');return}
+
+  let co='',role='';
+  if(selVal==='adhoc'){
+    const opt=selEl.options[selEl.selectedIndex];
+    co=opt.dataset.co||''; role=opt.dataset.role||'';
+  } else {
+    const int=STATE.interviews.find(i=>i.id==selVal);
+    if(!int){alert('Interview not found');return}
+    co=int.co; role=int.role;
+  }
+
+  const apiKey=document.getElementById('api-key-input').value.trim();
+  const out=document.getElementById('res-output');
+  out.style.display='none';
+
+  // show thinking
+  let th=document.createElement('div');
+  th.className='thinking';
+  th.innerHTML=`<div class="dots"><span></span><span></span><span></span></div>Claude is generating research materials for ${role} @ ${co}…`;
+  out.parentNode.insertBefore(th,out);
+
+  const fields=['r-co-overview','r-co-recent','r-role-breakdown','r-role-looking','r-domain','r-questions','r-points'];
+  fields.forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=''});
+
+  const prompt=`You are a senior executive career coach. Generate comprehensive interview preparation materials for:
+
+Role: ${role}
+Company: ${co}
+Candidate: ${STATE.cv.name}
+Candidate background: ${STATE.cv.headline}
+Key skills: ${STATE.cv.skills.join(', ')}
+
+Return a JSON object with exactly these keys:
+{
+  "company_overview": "2-3 paragraphs about the company, HQ, business model, scale, funding/public status",
+  "company_recent": "Bullet list of 4-5 recent news, developments or strategic initiatives from the last 12 months. Use • prefix for each.",
+  "role_breakdown": "Detailed breakdown of what the role entails day-to-day, team size, reporting structure, key deliverables",
+  "role_looking": "What the hiring manager is specifically looking for — use ✦ prefix for each point",
+  "domain_context": "Industry dynamics, market size, competitors, key trends relevant to this role",
+  "questions": "6-8 likely interview questions numbered 1-8. Bold the question text.",
+  "talking_points": "5-6 specific talking points the candidate should prepare based on their background. Use ✦ prefix for each."
+}
+
+Be specific to ${co} and ${role}. Output ONLY the JSON object, no markdown fences.`;
+
+  if(apiKey&&apiKey.startsWith('sk-ant-')){
+    // Real Claude API call
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,messages:[{role:'user',content:prompt}]})
+      });
+      const data=await res.json();
+      if(data.error){throw new Error(data.error.message)}
+      let text=data.content.map(c=>c.text||'').join('');
+      text=text.replace(/```json|```/g,'').trim();
+      const parsed=JSON.parse(text);
+      th.remove();
+      applyResearch(parsed);
+    }catch(e){
+      th.remove();
+      // Fallback to demo data
+      applyResearch(getDemoResearch(co,role));
+      const warn=document.createElement('div');
+      warn.className='notice notice-warn';
+      warn.innerHTML=`<span>⚠</span><span>API error: ${e.message}. Showing demo data — check your API key and ensure it has Messages access.</span>`;
+      out.parentNode.insertBefore(warn,out);
+      setTimeout(()=>warn.remove(),8000);
+    }
+  } else {
+    // Demo mode
+    setTimeout(()=>{th.remove();applyResearch(getDemoResearch(co,role));},1800);
+  }
+}
+
+function applyResearch(d){
+  const map={
+    'r-co-overview':d.company_overview||'',
+    'r-co-recent':d.company_recent||'',
+    'r-role-breakdown':d.role_breakdown||'',
+    'r-role-looking':d.role_looking||'',
+    'r-domain':d.domain_context||'',
+    'r-questions':d.questions||'',
+    'r-points':d.talking_points||''
+  };
+  Object.entries(map).forEach(([id,text])=>{
+    const el=document.getElementById(id);
+    if(el)el.innerHTML=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>');
+  });
+  document.getElementById('res-output').style.display='block';
+  rTab('company');
+}
+
+function getDemoResearch(co,role){
+  return{
+    company_overview:`<strong>${co}</strong> is a leading technology company operating across the Asia-Pacific region. The company has established itself as a key player in the enterprise software and digital services space, with operations spanning multiple countries and verticals.\n\nWith a strong focus on innovation and enterprise solutions, ${co} has built a reputation for delivering scalable platforms to some of the region's largest corporations. The company has been on a strong growth trajectory, expanding headcount and entering new markets.\n\nKey metrics include substantial recurring revenue, a growing enterprise customer base, and increasing APAC market share in its primary verticals.`,
+    company_recent:`• <strong>Q1 2026</strong>: Announced expansion of enterprise sales division across SEA markets\n• <strong>Feb 2026</strong>: Launched new AI-powered product suite targeting mid-market and enterprise segments\n• <strong>Jan 2026</strong>: Secured Series D / strategic partnership with major regional financial institution\n• <strong>Nov 2025</strong>: Opened new Singapore headquarters, signaling commitment to APAC growth\n• <strong>Oct 2025</strong>: Named one of LinkedIn's Top Companies to Work For in Singapore`,
+    role_breakdown:`The <strong>${role}</strong> is a senior individual contributor and team leadership role reporting to the Regional Managing Director.\n\nKey responsibilities include owning the enterprise sales quota for the APAC region, leading a team of 10-20 Account Executives, defining GTM strategy for mid-market and enterprise segments, and partnering with Product and Marketing on go-to-market motions.\n\nExpected deliverables in the first 90 days: territory plan, pipeline review, team assessment, and first enterprise wins.`,
+    role_looking:`✦ <strong>Proven APAC enterprise sales track record</strong> — $10M+ quota ownership with consistent attainment\n✦ <strong>Team leadership experience</strong> — managing high-performing distributed sales teams\n✦ <strong>SaaS/platform sales expertise</strong> — complex multi-stakeholder enterprise deals\n✦ <strong>Executive presence</strong> — comfortable selling to C-suite at Fortune 500 companies\n✦ <strong>Data-driven</strong> — strong Salesforce discipline, pipeline hygiene, forecast accuracy`,
+    domain_context:`The enterprise SaaS market in Southeast Asia is projected to reach $15B by 2028, growing at 18% CAGR. Key dynamics:\n\n• Post-pandemic digital transformation has accelerated enterprise software adoption across SEA\n• Singapore remains the regional HQ of choice for APAC enterprise operations\n• Key buyer personas: CFO, CHRO, CTO, Head of Procurement\n• Competitive landscape: global players (Salesforce, Workday, SAP) vs local champions\n• Increasing preference for integrated platforms over point solutions`,
+    questions:`1. <strong>Walk me through how you'd build a $30M enterprise pipeline from scratch in a new market.</strong>\n2. <strong>Tell me about your largest single enterprise deal — who were the stakeholders, what was the sales cycle, how did you win it?</strong>\n3. <strong>How do you diagnose and turn around an underperforming sales team?</strong>\n4. <strong>How do you structure territory planning across 5 markets with different maturity levels?</strong>\n5. <strong>What's your philosophy on sales forecasting and pipeline management?</strong>\n6. <strong>Tell me about a time you had to navigate a complex internal stakeholder situation to close a deal.</strong>\n7. <strong>How have you built relationships with C-suite buyers? Walk me through a specific example.</strong>\n8. <strong>Where do you see the enterprise SaaS market in SEA heading in the next 3 years?</strong>`,
+    talking_points:`✦ <strong>Your APAC scale story</strong>: Lead with your largest regional team — headcount, countries, ARR owned, attainment %\n✦ <strong>Greenfield market story</strong>: One example of building a sales motion in an undeveloped market\n✦ <strong>Enterprise trophy wins</strong>: 2-3 named accounts (if not under NDA) or deal sizes that signal C-suite credibility\n✦ <strong>People leadership</strong>: Specific story of hiring, developing, or turning around an AE\n✦ <strong>Why ${co}</strong>: Articulate why this company specifically — product, market timing, growth trajectory\n✦ <strong>Your 90-day plan</strong>: Come prepared with a draft territory plan or framework for the first quarter`
+  };
+}
+
+// ════════════════════════════════════════════════════
+//  MODALS
+// ════════════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('modal-bg'))e.target.classList.remove('open');
+});
+
+// ════════════════════════════════════════════════════
+//  CV PROFILE DISPLAY
+// ════════════════════════════════════════════════════
+function renderCV(){
+  if(STATE.cv.uploaded){
+    document.getElementById('cv-profile').style.display='block';
+    document.getElementById('cv-name').textContent=STATE.cv.name;
+    document.getElementById('cv-headline').textContent=STATE.cv.headline;
+    document.getElementById('cv-ava').textContent=STATE.cv.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('cv-salary').textContent=STATE.cv.salary;
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  PWA INSTALL
+// ════════════════════════════════════════════════════
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredInstall=e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('install-btn').addEventListener('click',()=>{
+  if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(()=>{deferredInstall=null;dismissInstall()})}
+});
+function dismissInstall(){document.getElementById('install-banner').classList.remove('show')}
+
+// ════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════
+loadState();
+renderCV();
+renderDashboard();
+renderJobs(SAMPLE_JOBS);
+updateBadges();
+
+// Set greeting hour
+const h=new Date().getHours();
+const name=STATE.cv.name.split(' ')[0];
+document.getElementById('dash-greeting').textContent=`${greet()}, ${name} ${h<12?'☀':h<17?'🌤':'🌙'}`;
+
+// Mirror mobile menu buttons
+document.querySelectorAll('[id^=menu-btn]').forEach(btn=>{
+  btn.style.display=window.innerWidth<=768?'flex':'none';
+});
+window.addEventListener('resize',()=>{
+  const mobile=window.innerWidth<=768;
+  document.querySelectorAll('[id^=menu-btn]').forEach(btn=>btn.style.display=mobile?'flex':'none');
+});
+
+// Dismiss intro after 1.8s
+setTimeout(()=>{
+  const intro=document.getElementById('intro');
+  intro.style.transition='opacity .4s ease';
+  intro.style.opacity='0';
+  setTimeout(()=>intro.remove(),400);
+},1800);
+
+// Service worker for PWA
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
